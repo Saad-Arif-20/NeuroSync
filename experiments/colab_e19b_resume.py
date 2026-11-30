@@ -53,6 +53,28 @@ for name, tag, ls in (("facebook/dinov2-large", "PL", [8, 12]), ("facebook/dinov
         for l in ls: np.save("data/p_%s_l%d_%s.npy" % (tag, l, split), torch.cat(outs[l]).numpy())
         del outs
     del dm; torch.cuda.empty_cache(); print(name, "patch features done", flush=True)
+# ---- rebuild CLS feature caches if the runtime was recycled (same extraction as E16 colab_multiteacher.py: CLIP ViT-B/32 laion2b, DINOv2-base layers 4/6/8, DINOv2-large layers 8/12) ----
+if not os.path.exists("data/f_ViT-B-32_train.npy"):
+    sh("pip -q install open_clip_torch"); import open_clip
+    cm, _, pre = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k"); cm = cm.cuda().eval().half()
+    for tag, files in (("test", ef), ("train", tf)):
+        out = []
+        with torch.no_grad():
+            for x in loader(files, pre): out.append(F.normalize(cm.encode_image(x.cuda().half()).float(), dim=-1).cpu())
+        np.save("data/f_ViT-B-32_%s.npy" % tag, torch.cat(out).numpy())
+    del cm; torch.cuda.empty_cache(); print("clip features done", flush=True)
+for name, tagname, ls in (("facebook/dinov2-base", "dino", [4, 6, 8]), ("facebook/dinov2-large", "dinoL", [8, 12])):
+    if os.path.exists("data/f_%s_train.npz" % tagname): continue
+    from transformers import AutoModel
+    dm = AutoModel.from_pretrained(name).cuda().eval().half()
+    for tag, files in (("test", ef), ("train", tf)):
+        outs = {l: [] for l in ls}
+        with torch.no_grad():
+            for x in loader(files, tfm):
+                hs = dm(pixel_values=x.cuda().half(), output_hidden_states=True).hidden_states
+                for l in ls: outs[l].append(hs[l][:, 0].float().cpu())
+        np.savez("data/f_%s_%s.npz" % (tagname, tag), **{"l%d" % l: torch.cat(outs[l]).numpy() for l in ls})
+    del dm; torch.cuda.empty_cache(); print(name, "CLS features done", flush=True)
 # ---- CLS features from E16 caches (clip, dino base 4/6/8, dino large 8/12) ----
 if not os.path.exists("data/f_ViT-B-32_train.npy") or not os.path.exists("data/f_dino_train.npz") or not os.path.exists("data/f_dinoL_train.npz"):
     raise SystemExit("CLS feature caches missing (f_ViT-B-32_*, f_dino_*, f_dinoL_*): run colab_multiteacher.py (E16) first")
