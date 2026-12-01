@@ -9,7 +9,7 @@ Every claim in the briefing and where it can be checked. Log = experiments/evide
 | Downloaded files match OSF sizes | E03 (4 files), E10 (subject zips size-checked) | Verified in own runs |
 | Training and test pictures share no object concepts; 4 / 80 repetitions | bioRxiv preprint 10.1101/2022.03.15.484473 (Results: "no overlapping object concepts", Stimuli, Fig. 1) | Read in preprint; read the published NeuroImage version too before citing |
 | Ethics: committee of the Department of Education and Psychology; informed written consent | Same preprint, Participants section | Read in preprint; the Freie Universitaet Berlin attribution should be confirmed in the published paper |
-| Licence CC BY 4.0 | Only a third-party index (huggingface.co/datasets/EEGDash/nm000232) says so | NOT verified on OSF. Open osf.io/3jk45, find the licence field, screenshot it into evidence |
+| Licence CC BY 4.0 | E21 (OSF API: api.osf.io/v2/nodes/3jk45/ -> licence 'CC-By Attribution 4.0 International'); E21a, E21b | Verified on OSF project record on 1 Dec 2026; re-check on osf.io before submission |
 | Baseline 30.5 / 61.9 | E10 | Verified |
 | Training trick + 3 models 33.6 / 67.4 | E12 | Verified |
 | DINOv2 + CLIP 53.0 / 84.8 | E15 | Verified |
